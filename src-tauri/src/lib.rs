@@ -537,8 +537,31 @@ fn quit_app<R: tauri::Runtime>(app: tauri::AppHandle<R>) {
     app.exit(0);
 }
 
+#[cfg(target_os = "linux")]
+fn prefer_xwayland_for_wayland_session() {
+    // Wayland compositors own window placement and may ignore focus hints for
+    // normal top-level windows. Running through XWayland keeps the notification
+    // card positioned and unfocused exactly like it is on X11 and Windows.
+    // An explicit GDK_BACKEND always wins.
+    if std::env::var_os("GDK_BACKEND").is_some() {
+        return;
+    }
+
+    let wayland_session = std::env::var_os("WAYLAND_DISPLAY").is_some()
+        || std::env::var("XDG_SESSION_TYPE")
+            .map(|value| value.eq_ignore_ascii_case("wayland"))
+            .unwrap_or(false);
+
+    if wayland_session && std::env::var_os("DISPLAY").is_some() {
+        std::env::set_var("GDK_BACKEND", "x11");
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    #[cfg(target_os = "linux")]
+    prefer_xwayland_for_wayland_session();
+
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
             open_configured_window(app, "main");
