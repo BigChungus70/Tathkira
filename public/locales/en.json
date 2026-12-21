@@ -9,7 +9,8 @@
     "snooze": "Snooze",
     "position": "Notification position",
     "language": "Language",
-    "theme": "Appearance"
+    "theme": "Appearance",
+    "athkar": "Morning & evening Athkar"
   },
   "themes": {
     "label": "Theme",
@@ -24,7 +25,12 @@
     "onScreen": "On screen",
     "seconds": "seconds",
     "snoozeFor": "Snooze for",
-    "launchOnStartup": "Launch on startup"
+    "launchOnStartup": "Launch on startup",
+    "location": "Location",
+    "citySearch": "Search 34,000+ cities (in English) or enter coordinates",
+    "latitude": "Latitude",
+    "longitude": "Longitude",
+    "athkarNotifications": "Show Athkar notifications"
   },
   "presets": {
     "quick": "Quick",
@@ -60,5 +66,162 @@
     "snoozeEnded": "Snooze ended",
     "emptyText": "Enter a thikr first",
     "autostartFailed": "Autostart failed: {error}"
+  },
+  "athkar": {
+    "morning": "Morning",
+    "evening": "Evening",
+    "nextTimes": "Morning {morning} · Evening {evening}",
+    "approximate": "approx.",
+    "openMorning": "Open morning Athkar",
+    "openEvening": "Open Evening Athkar",
+    "testMorning": "Show Morning Athkar card",
+    "testEvening": "Show Evening Athkar card",
+    "noResults": "No cities found. Enter coordinates below.",
+    "resultsMore": "+{count} more matches",
+    "invalidCoordinates": "Enter valid latitude (-90 to 90) and longitude (-180 to 180).",
+    "cardOpen": "Tap to open",
+    "cardDismiss": "Dismiss",
+    "windowMorningTitle": "Morning Athkar",
+    "windowEveningTitle": "Evening Athkar",
+    "remaining": "{count} left",
+    "remainingTotal": "Total remaining: {count}",
+    "complete": "All completed for this period",
+    "reset": "Reset",
+    "done": "Done",
+    "tap": "Tap once for each recitation",
+    "transliteration": "Transliteration",
+    "translation": "Translation",
+    "loading": "Loading Athkar...",
+    "loadFailed": "Could not load Athkar: {error}"
+  },
+  "athkarItems": {
+    "75-ayat-al-kursi": {
+      "transliteration": "(Aʿūdhu billāhi min ash-shaytāni 'r-rajīm) Allāhu lā ilāha illā huwa ‘l-Ḥayyul-Qayyūm, lā ta'khudhuhu sinatun wa lā nawm, lahu mā fis-samāwāti wa māfil-arḍ, man dhal-ladhī yashfaʿu ʿindahu illā bi'idhnih, yaʿlamu mā bayna aydīhim wa mā khalfahum, wa lā yuḥīṭūna bishay'im-min ʿilmihi illā bimā shā', wasiʿa kursiyyuhus-samāwāti wal-arḍ, wa lā ya'ūduhu hifẓuhumā, wa huwal-ʿAliyyu‘l-ʿAẓīm.",
+      "translation": "Allah! There is none worthy of worship but He, the Ever-Living, the One Who sustains and protects all that exists. Neither slumber nor sleep overtakes Him. To Him belongs whatever is in the heavens and whatever is on the earth. Who is he that can intercede with Him except with His Permission? He knows what happens to them in this world, and what will happen to them in the Hereafter. And they will never encompass anything of His Knowledge except that which He wills. His Throne extends over the heavens and the earth, and He feels no fatigue in guarding and preserving them. And He is the Most High, the Most Great."
+    },
+    "76-ikhlas": {
+      "transliteration": "Bismillāhir-Raḥmānir-Raḥīm. Qul huwallāhu aḥad. Allāhuṣ-ṣamad. Lam yalid wa lam yūlad. Wa lam yakun lahu kufuwan aḥad.",
+      "translation": "With the Name of Allah, the Most Gracious, the Most Merciful. Say: He is Allah (the) One. The Self-Sufficient Master, Whom all creatures need, He begets not nor was He begotten, and there is none equal to Him."
+    },
+    "76-falaq": {
+      "transliteration": "Bismillāhir-Raḥmānir-Raḥīm. Qul aʿūdhu birabbil-falaq. Min sharri mā khalaq. Wa min sharri ghāsiqin idhā waqab. Wa min sharrin-naffāthāti fil-ʿuqad. Wa min sharri ḥāsidin idhā ḥasad.",
+      "translation": "With the Name of Allah, the Most Gracious, the Most Merciful. Say: I seek refuge with (Allah) the Lord of the daybreak, from the evil of what He has created, and from the evil of the darkening (night) as it comes with its darkness, and from the evil of those who practice witchcraft when they blow in the knots, and from the evil of the envier when he envies."
+    },
+    "76-nas": {
+      "transliteration": "Bismillāhir-Raḥmānir-Raḥīm. Qul aʿūdhu birabbin-nās. Malikin-nās. 'Ilāhin-nās. Min sharri ‘l-waswāsil-khannās. Alladhī yuwaswisu fī ṣudūrin-nās. Minal-jinnati wannās.",
+      "translation": "With the Name of Allah, the Most Gracious, the Most Merciful. Say: I seek refuge with (Allah) the Lord of mankind, the King of mankind, the God of mankind, from the evil of the whisperer who withdraws, who whispers in the breasts of mankind, of jinns and men."
+    },
+    "77-morning": {
+      "transliteration": "Aṣbaḥnā wa aṣbaḥal-mulku lillāh, walḥamdu lillāh, lā ilāha illallāhu waḥdahu lā sharīka lah, lahul-mulku wa lahul-ḥamd, wa huwa ʿalā kulli shay'in Qadīr. Rabbi as'aluka khayra mā fī hādha ‘l-yawmi wa khayra mā baʿdahu wa aʿūdhu bika min sharri mā fī hātha ‘l-yawmi wa sharri mā baʿdahu, Rabbi aʿūdhu bika minal-kasali, wa sū'il-kibar, Rabbi aʿūdhu bika min ʿadhābin fin-nāri wa ʿadhābin fil-qabr.",
+      "translation": "We have entered a new day and with it all dominion is Allah's. Praise is to Allah. None has the right to be worshipped but Allah alone, Who has no partner. To Allah belongs the dominion, and to Him is the praise and He is Able to do all things. My Lord, I ask You for the goodness of this day and of the days that come after it, and I seek refuge in You from the evil of this day and of the days that come after it. My Lord, I seek refuge in You from laziness and helpless old age. My Lord, I seek refuge in You from the punishment of Hell-fire, and from the punishment of the grave."
+    },
+    "77-evening": {
+      "transliteration": "Amsaynā wa amsal-mulku lillāh, walḥamdu lillāh, lā ilāha illallāhu waḥdahu lā sharīka lah, lahul-mulku wa lahul-ḥamd, wa huwa ʿalā kulli shay'in Qadīr. Rabbi as'aluka khayra mā fī hāthihil-laylati, wa khayra mā baʿdahā, wa aʿūdhu bika min sharri mā fī hāthihil-laylati wa sharri mā baʿdahā, Rabbi aʿūdhu bika minal-kasali, wa sū'il-kibar, Rabbi aʿūdhu bika min ʿadhābin fin-nāri wa ʿadhābin fil-qabr.",
+      "translation": "We have ended another day and with it all dominion is Allah's. Praise is to Allah. None has the right to be worshipped but Allah alone, Who has no partner. To Allah belongs the dominion, and to Him is the praise and He is Able to do all things. My Lord, I ask You for the good things of this night and of the nights that come after it and I seek refuge in You from the evil of this night and of the nights that come after it. My Lord, I seek refuge in You from laziness and helpless old age. My Lord, I seek refuge in You from the punishment of Hell-fire, and from the punishment of the grave."
+    },
+    "78-morning": {
+      "transliteration": "Allāhumma bika aṣbaḥnā, wa bika amsaynā, wa bika naḥyā, wa bika namūt, wa ilaykan-nushūr.",
+      "translation": "O Allah, by You we enter the morning and by You we enter the evening, by You we live and by You we die, and to You is the Final Return."
+    },
+    "78-evening": {
+      "transliteration": "Allāhumma bika amsaynā wa bika aṣbaḥnā, wa bika naḥyā, wa bika namūt, wa ilaykal-maṣīr",
+      "translation": "O Allah, You bring us the end of the day as You bring us its beginning, You bring us life and you bring us death, and to You is our fate."
+    },
+    "79": {
+      "transliteration": "Allāhumma anta Rabbī lā ilāha illā ant, khalaqtanī wa anā ʿabduk, wa anā ʿalā ʿahdika wa waʿdika mastaṭaʿt, aʿūdhu bika min sharri mā ṣanaʿt, abū'u laka bi niʿmatika ʿalay, wa abū'u bidhanbī faghfir lī fa'innahu lā yaghfirudh-dhunūba illā ant.",
+      "translation": "O Allah, You are my Lord, there is none worthy of worship but You. You created me and I am your slave. I keep Your covenant, and my pledge to You so far as I am able. I seek refuge in You from the evil of what I have done. I admit to Your blessings upon me, and I admit to my misdeeds. Forgive me, for there is none who may forgive sins but You."
+    },
+    "80-morning": {
+      "transliteration": "Allāhumma innī aṣbaḥtu ush-hiduka wa ush-hidu ḥamalata ʿarshik, wa malā'ikataka wajamīʿa khalqik, annaka antallāhu lā ilāha illā ant, waḥdaka lā sharīka lak, wa anna Muḥammadan ʿabduka wa rasūluk.",
+      "translation": "O Allah, I have entered a new morning and call upon You and upon the bearers of Your Throne, upon Your angels and all creation to bear witness that surely You are Allah, there is none worthy of worship but You alone, You have no partners, and that Muhammad is Your slave and Your Messenger."
+    },
+    "80-evening": {
+      "transliteration": "Allāhumma innī amsaytu ush-hiduka wa ush-hidu ḥamalata ʿarshik, wa malā'ikataka wajamīʿa khalqik, annaka antallāhu lā ilāha illā ant, waḥdaka lā sharīka lak, wa anna Muḥammadan ʿabduka wa rasūluk.",
+      "translation": "O Allah, I have ended another day and call upon You and upon the bearers of Your Throne, upon Your angels and all creation to bear witness that surely You are Allah, there is none worthy of worship but You alone, You have no partners, and that Muhammad is Your slave and Your Messenger."
+    },
+    "81-morning": {
+      "transliteration": "Allāhumma mā aṣbaha bī min niʿmatin aw bi aḥadin min khalqik, fa minka waḥdaka lā sharīka lak, falaka ‘l-ḥamdu wa lakash-shukr.",
+      "translation": "O Allah, whatever blessing has been received by me or anyone of Your creation is from You alone, You have no partner. All praise is for you and thanks is to You."
+    },
+    "81-evening": {
+      "transliteration": "Allāhumma mā 'amsā bī min niʿmatin aw bi aḥadin min khalqik, fa minka waḥdaka lā sharīka lak, falaka ‘l-ḥamdu wa lakash-shukr.",
+      "translation": "O Allah, as I enter this evening, whatever blessing has been received by me or anyone of Your creation is from You alone, You have no partner. All praise is for you and thanks is to You."
+    },
+    "82": {
+      "transliteration": "Allāhumma ʿāfinī fī badanī, Allāhumma ʿāfinī fī samʿī, Allāhumma ʿāfinī fī baṣarī, lā ilāha illā ant. Allāhumma innī aʿūdhu bika mina ‘l-kufri, wa ‘l-faqr, wa aʿūdhu bika min ʿadhābi ‘l-qabr, lā ilāha illā ant.",
+      "translation": "O Allah, make me healthy in my body. O Allah, preserve for me my hearing. O Allah, preserve for me my sight. There is none worthy of worship but You. O Allah, I seek refuge in You from disbelief and poverty, and I seek refuge in You from the punishment of the grave. There is none worthy of worship but You."
+    },
+    "83": {
+      "transliteration": "Ḥasbiyallāhu lā ilāha illā huwa ʿalayhi tawakkalt, wa huwa Rabbu ‘l-ʿArshi ‘l-'Aẓīm.",
+      "translation": "Allah is sufficient for me. There is none worthy of worship but Him. I have placed my trust in Him, He is Lord of the Majestic Throne."
+    },
+    "84": {
+      "transliteration": "Allāhumma innī as'aluka 'l-ʿafwa wal-ʿāfiyah fid-dunyā wal-ākhirah, Allāhumma innī as'aluka 'l-ʿafwa wal-ʿāfiyah fī dīnī wa dunyāya, wa ahlī, wa mālī, Allāhummastur ʿawrātī, wa āmin rawʿātī, Allāhummaḥfaẓnī min bayni yadayya, wa min khalfī, wa ʿan yamīnī, wa ʿan shimālī, wa min fawqī, wa aʿūdhu biʿaẓamatika an 'ughtāla min taḥtī.",
+      "translation": "O Allah, I seek Your forgiveness and Your protection in this world and the next. O Allah, I seek Your forgiveness and Your protection in my religion, in my worldly affairs, in my family and in my wealth. O Allah, conceal my secrets and preserve me from anguish. O Allah, guard me from what is in front of me and behind me, from my left, and from my right, and from above me. I seek refuge in Your Greatness from being struck down from beneath me."
+    },
+    "85": {
+      "transliteration": "Allāhumma ʿālima ‘l-ghaybi wash-shahādah fātir as-samāwāti wa ‘l'arḍ, Rabba kulli shay'in wa malīkah, ash-hadu an lā ilāha illā ant, aʿūdhu bika min sharri nafsī, wa min sharrish-shayṭāni wa shirkih, wa an aqtarifa ʿalā nafsī sū'an, aw ajurrahu ilā Muslim.",
+      "translation": "O Allah, Knower of the unseen and the evident, Maker of the heavens and the earth, Lord of everything and its Possessor, I bear witness that there is none worthy of worship but You. I seek refuge in You from the evil of my soul, and from the evil of Satan and his helpers. (I seek refuge in You) from bringing evil upon my soul and from harming any Muslim."
+    },
+    "86": {
+      "transliteration": "Bismillāhi ‘l-ladhī lā yaḍurru maʿa-smihi shay'un fil-'arḍi wa lā fis-samā' wa huwas-Samī ʿul-ʿAlīm.",
+      "translation": "In the Name of Allah, Who with His Name nothing can cause harm in the earth nor in the heavens, and He is the All-Hearing, the All-Knowing."
+    },
+    "87": {
+      "transliteration": "Raḍītu billāhi Rabba, wa bil-Islāmi dīna, wa bi-Muḥammadin (ṣallallāhu ʿalayhi wa sallama) nabiyya.",
+      "translation": "I am pleased with Allah as my Lord, with Islam as my religion, and with Muhammad (peace and blessings of Allah be upon him) as my Prophet."
+    },
+    "88": {
+      "transliteration": "Yā Ḥayyu yā Qayyūmu biraḥmatika astaghīth aṣlih lī sha'nī kullah wa lā takilnī ilā nafsī ṭarfata ʿayn.",
+      "translation": "O Ever-Living One, O Eternal One, by Your mercy I call on You to set right all my affairs. Do not place me in charge of my soul even for the blinking of an eye (i.e. a moment)."
+    },
+    "89-morning": {
+      "transliteration": "Aṣbaḥnā wa aṣbaḥal-mulku lillāhi Rabbi ‘l-aʿlāmīn, Allāhumma innī as'aluka khayra hādha ‘l-yawm: Fat’ḥahu wa naṣrahu wa nūrahu, wa barakatahu, wa hudāh, wa aʿūdhu bika min sharri mā fīhi wa sharri mā baʿdah.",
+      "translation": "We have entered a new day and with it all the dominion which belongs to Allah, Lord of all that exists. O Allah, I ask You for the goodness of this day, its victory, its help, its light, its blessings, and its guidance. I seek refuge in You from the evil that is in it, and from the evil that follows it."
+    },
+    "89-evening": {
+      "transliteration": "Amsaynā wa amsal-mulku lillāhi Rabbi ‘l-aʿlāmīn, Allāhumma innī as'aluka khayra hāthihil-laylah: Fat’ḥahā wa naṣrahā wa nūrahā, wa barakatahā, wa hudāhā, wa aʿūdhu bika min sharri mā fīhā wa sharri mā baʿdahā.",
+      "translation": "We have ended another day and with it all the dominion which belongs to Allah, Lord of all that exists. O Allah, I ask You for the goodness of this night, its victory, its help, its light, its blessings, and its guidance. I seek refuge in You from the evil that is in it, and from the evil that follows it."
+    },
+    "90-morning": {
+      "transliteration": "Aṣbahnā ʿalā fiṭrati ‘l-Islām, wa ʿalā kalimati ‘l-ikhlās, wa ʿalā dīni nabiyyinā Muḥammadin (ṣallallāhu ʿalayhi wa sallam), wa ʿalā millati abīnā Ibrāhīm, ḥanīfan Musliman wa mā kāna mina ‘l-mushrikīn.",
+      "translation": "We have entered a new day upon the natural religion of Islam, the word of sincere devotion, the religion of our Prophet Muhammad (peace and blessings of Allah be upon him), and the faith of our father Ibrahim. He was upright (in worshipping Allah), and a Muslim. He was not of those who worship others besides Allah."
+    },
+    "90-evening": {
+      "transliteration": "'Amsaynā ʿalā fiṭratil-Islām, wa ʿalā kalimati ‘l-ikhlās, wa ʿalā dīni nabiyyinā Muḥammadin (ṣallallāhu ʿalayhi wa sallam), wa ʿalā millati abīnā Ibrāhīm, ḥanīfan Musliman wa mā kāna mina ‘l-mushrikīn.",
+      "translation": "We end this day upon the natural religion of Islam, the word of sincere devotion, the religion of our Prophet Muhammad (peace and blessings of Allah be upon him), and the faith of our father Ibrahim. He was upright (in worshipping Allah), and a Muslim. He was not of those who worship others besides Allah."
+    },
+    "91": {
+      "transliteration": "Subḥānallāhi wa biḥamdih.",
+      "translation": "Glory is to Allah and praise is to Him."
+    },
+    "92": {
+      "transliteration": "Lā ilāha illallāhu waḥdahu lā sharīka lah, lahu ‘l-mulku walahu ‘l-ḥamd, wa huwa ʿalā kulli shay'in qadīr.",
+      "translation": "None has the right to be worshipped but Allah alone, Who has no partner. His is the dominion and His is the praise and He is Able to do all things."
+    },
+    "93": {
+      "transliteration": "Lā ilāha illallāhu waḥdahu lā sharīka lah, lahu ‘l-mulku walahu ‘l-ḥamd, wa huwa ʿalā kulli shay'in qadīr.",
+      "translation": "None has the right to be worshipped but Allah alone, Who has no partner. His is the dominion and His is the praise and He is Able to do all things."
+    },
+    "94": {
+      "transliteration": "Subḥānallāhi wa biḥamdih: ʿadada khalqih, wa riḍā nafsih, wa zinata ʿarshih, wa midāda kalimātih.",
+      "translation": "Glory is to Allah and praise is to Him, by the multitude of His creation, by His Pleasure, by the weight of His Throne, and by the extent of His Words."
+    },
+    "95": {
+      "transliteration": "Allāhumma innī as'aluka ʿilman nāfiʿa, wa rizqan ṭayyiba, wa ʿamalan mutaqabbala.",
+      "translation": "O Allah, I ask You for knowledge that is of benefit, a good provision, and deeds that will be accepted."
+    },
+    "96": {
+      "transliteration": "Astaghfirullāha wa atūbu ilayh.",
+      "translation": "I seek the forgiveness of Allah and repent to Him."
+    },
+    "97": {
+      "transliteration": "Aʿūdhu bikalimāti-llāhit-tāmmāti min sharri mā khalaq.",
+      "translation": "I seek refuge in the Perfect Words of Allah from the evil of what He has created."
+    },
+    "98": {
+      "transliteration": "Allāhumma ṣalli wa sallim ʿalā nabiyyinā Muḥammad.",
+      "translation": "O Allah, we ask for your peace and blessings upon our Prophet Muhammad."
+    }
   }
 }

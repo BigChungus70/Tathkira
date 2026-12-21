@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Tathkira Athkar</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: 'Segoe UI Variable', 'Segoe UI', ui-sans-serif, system-ui, Tahoma, 'Geeza Pro', sans-serif;
+        --card-bg: #191918;
+        --card-text: #eeeeec;
+        --muted: #b5b3ad;
+        --accent: #5b5bd6;
+        --line: #3b3a37;
+        --hover-bg: #2a2a28;
+      }
+
+      :root[data-theme='light'] {
+        color-scheme: light;
+        --card-bg: #ffffff;
+        --card-text: #21201c;
+        --muted: #63635e;
+        --line: #dad9d6;
+        --hover-bg: #e9e8e6;
+      }
+
+      @media (prefers-color-scheme: light) {
+        :root[data-theme='system'] {
+          color-scheme: light;
+          --card-bg: #ffffff;
+          --card-text: #21201c;
+          --muted: #63635e;
+          --line: #dad9d6;
+          --hover-bg: #e9e8e6;
+        }
+      }
+
+      * { box-sizing: border-box; }
+      html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: transparent; }
+
+      .card {
+        position: absolute;
+        inset: 0;
+        padding: 10px 12px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--card-text);
+        background: var(--card-bg);
+        border: 0;
+        opacity: 0;
+        transform: translateY(6px);
+        transition: opacity 160ms ease, transform 180ms ease;
+        cursor: pointer;
+        user-select: none;
+      }
+      .card.visible { opacity: 1; transform: translateY(0); }
+      .card.rtl { direction: rtl; }
+
+      .mode-icon {
+        width: 30px;
+        height: 30px;
+        flex: none;
+        display: grid;
+        place-items: center;
+        color: #b1a9ff;
+        background: rgba(91, 91, 214, 0.14);
+        border: 1px solid rgba(91, 91, 214, 0.28);
+        border-radius: 9px;
+      }
+      .mode-icon svg {
+        width: 16px;
+        height: 16px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .content { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+      .title {
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 1.25;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .hint {
+        color: var(--muted);
+        font-size: 10px;
+        line-height: 1.25;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .dismiss {
+        width: 24px;
+        height: 24px;
+        flex: none;
+        padding: 0;
+        color: var(--muted);
+        background: transparent;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        font-size: 15px;
+        line-height: 1;
+        cursor: pointer;
+      }
+      .dismiss:hover, .dismiss:focus-visible { color: var(--card-text); background: var(--hover-bg); }
+    </style>
+  </head>
+  <body>
+    <div class="card" id="card">
+      <div class="mode-icon" aria-hidden="true">
+        <svg id="mode-icon" viewBox="0 0 24 24"></svg>
+      </div>
+      <div class="content">
+        <div class="title" id="title"></div>
+        <div class="hint" id="hint"></div>
+      </div>
+      <button class="dismiss" id="dismiss" type="button" aria-label="Dismiss">×</button>
+    </div>
+
+    <script src="./i18n.js"></script>
+    <script>
+      (function () {
+        const THEME_CHOICES = ['system', 'dark', 'light'];
+        const card = document.getElementById('card');
+        const titleEl = document.getElementById('title');
+        const hintEl = document.getElementById('hint');
+        const dismissEl = document.getElementById('dismiss');
+        const modeIcon = document.getElementById('mode-icon');
+        const i18n = window.TathkiraI18n;
+        let language = 'en';
+        let mode = 'morning';
+        let currentKey = '';
+
+        function t(key, params) {
+          return i18n && i18n.t ? i18n.t(`athkar.${key}`, params) : key;
+        }
+
+        function api() {
+          const value = window.__TAURI__;
+          return value && value.core && value.core.invoke ? value : null;
+        }
+
+        function invoke(command, args) {
+          const value = api();
+          if (!value) return Promise.reject(new Error('Tauri API unavailable'));
+          return value.core.invoke(command, args || {});
+        }
+
+        function applyTheme(theme) {
+          document.documentElement.dataset.theme = THEME_CHOICES.indexOf(theme) >= 0 ? theme : 'dark';
+        }
+
+        function setModeIcon(value) {
+          if (value === 'evening') {
+            modeIcon.innerHTML = '<path d="M20 15.5A8 8 0 0 1 8.5 4 8 8 0 1 0 20 15.5z"/>';
+          } else {
+            modeIcon.innerHTML = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
+          }
+        }
+
+        async function show(payload) {
+          if (!payload) return;
+          mode = payload.mode === 'evening' ? 'evening' : 'morning';
+          language = payload.language || 'en';
+          currentKey = payload.key || formatKey(mode, payload.at_ms);
+          applyTheme(payload.theme);
+          if (i18n && i18n.load) {
+            try { await i18n.load(language); } catch (e) { /* fallback */ }
+          }
+          document.documentElement.lang = language;
+          document.body.dir = language === 'ar' ? 'rtl' : 'ltr';
+          card.classList.toggle('rtl', language === 'ar');
+          setModeIcon(mode);
+
+          titleEl.textContent = t(mode === 'evening' ? 'windowEveningTitle' : 'windowMorningTitle');
+          hintEl.textContent = t('cardOpen');
+          dismissEl.setAttribute('aria-label', t('cardDismiss'));
+          card.classList.add('visible');
+        }
+
+        function formatKey(value, atMs) {
+          return value + ':' + (Number(atMs) || 0);
+        }
+
+        function hide() {
+          card.classList.remove('visible');
+          if (currentKey) localStorage.setItem('tathkira.athkar.dismissedKey', currentKey);
+          invoke('hide_athkar_notification').catch(function () {});
+        }
+
+        card.addEventListener('click', function (event) {
+          if (event.target.closest('#dismiss')) return;
+          hide();
+          invoke('open_athkar_window', { mode: mode }).catch(function () {});
+        });
+
+        dismissEl.addEventListener('click', function (event) {
+          event.stopPropagation();
+          hide();
+        });
+
+        let attempts = 0;
+        const poll = setInterval(function () {
+          attempts += 1;
+          const value = api();
+          if (!value || !value.event || !value.event.listen) {
+            if (attempts >= 100) clearInterval(poll);
+            return;
+          }
+          clearInterval(poll);
+          value.event.listen('show-athkar-notification', function (event) {
+            show(event.payload || {});
+          });
+          invoke('get_athkar_window')
+            .then(function (payload) {
+              if (!payload || !payload.key || !payload.at_ms) return;
+              const recent = Math.abs(Date.now() - Number(payload.at_ms)) < 5 * 60 * 1000;
+              const dismissed = localStorage.getItem('tathkira.athkar.dismissedKey');
+              if (recent && payload.key !== dismissed) show(payload);
+            })
+            .catch(function () {});
+        }, 100);
+      })();
+    </script>
+  </body>
+</html>

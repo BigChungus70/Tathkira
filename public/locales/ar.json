@@ -9,7 +9,8 @@
     "snooze": "توقف مؤقت",
     "position": "مكان الإشعار",
     "language": "اللغة",
-    "theme": "المظهر"
+    "theme": "المظهر",
+    "athkar": "أذكار الصباح والمساء"
   },
   "themes": {
     "label": "المظهر",
@@ -24,7 +25,12 @@
     "onScreen": "مدة الظهور",
     "seconds": "ثانية",
     "snoozeFor": "إيقاف لمدة",
-    "launchOnStartup": "تشغيل تلقائي"
+    "launchOnStartup": "تشغيل تلقائي",
+    "location": "الموقع",
+    "citySearch": "ابحث في أكثر من 34000 مدينة (بالانجليزية) أو أدخل الإحداثيات",
+    "latitude": "خط العرض",
+    "longitude": "خط الطول",
+    "athkarNotifications": "إظهار إشعارات الأذكار"
   },
   "presets": {
     "quick": "سريع",
@@ -60,5 +66,162 @@
     "snoozeEnded": "انتهى الإيقاف المؤقت",
     "emptyText": "أدخل ذكرًا أولًا",
     "autostartFailed": "فشل التشغيل التلقائي: {error}"
+  },
+  "athkar": {
+    "morning": "الصباح",
+    "evening": "المساء",
+    "nextTimes": "الصباح {morning} · المساء {evening}",
+    "approximate": "تقريبي",
+    "openMorning": "فتح أذكار الصباح",
+    "openEvening": "فتح أذكار المساء",
+    "testMorning": "اظهار بطاقة أذكار الصباح",
+    "testEvening": "اظهار بطاقة أذكار المساء",
+    "noResults": "لم يتم العثور على مدن. أدخل الإحداثيات أدناه.",
+    "resultsMore": "+{count} نتائج أخرى",
+    "invalidCoordinates": "أدخل خط عرض صالحًا (-90 إلى 90) وخط طول صالحًا (-180 إلى 180).",
+    "cardOpen": "اضغط للفتح",
+    "cardDismiss": "إخفاء",
+    "windowMorningTitle": "أذكار الصباح",
+    "windowEveningTitle": "أذكار المساء",
+    "remaining": "المتبقي: {count}",
+    "remainingTotal": "إجمالي المتبقي: {count}",
+    "complete": "اكتملت أذكار هذه الفترة",
+    "reset": "إعادة",
+    "done": "تم",
+    "tap": "اضغط مرة لكل مرة قراءة",
+    "transliteration": "النطق بالحروف اللاتينية",
+    "translation": "الترجمة",
+    "loading": "جارٍ تحميل الأذكار...",
+    "loadFailed": "تعذر تحميل الأذكار: {error}"
+  },
+  "athkarItems": {
+    "75-ayat-al-kursi": {
+      "transliteration": "",
+      "translation": ""
+    },
+    "76-ikhlas": {
+      "transliteration": "",
+      "translation": ""
+    },
+    "76-falaq": {
+      "transliteration": "",
+      "translation": ""
+    },
+    "76-nas": {
+      "transliteration": "",
+      "translation": ""
+    },
+    "77-morning": {
+      "transliteration": "",
+      "translation": ""
+    },
+    "77-evening": {
+      "transliteration": "",
+      "translation": ""
+    },
+    "78-morning": {
+      "transliteration": "",
+      "translation": ""
+    },
+    "78-evening": {
+      "transliteration": "",
+      "translation": ""
+    },
+    "79": {
+      "transliteration": "",
+      "translation": ""
+    },
+    "80-morning": {
+      "transliteration": "",
+      "translation": ""
+    },
+    "80-evening": {
+      "transliteration": "",
+      "translation": ""
+    },
+    "81-morning": {
+      "transliteration": "",
+      "translation": ""
+    },
+    "81-evening": {
+      "transliteration": "",
+      "translation": ""
+    },
+    "82": {
+      "transliteration": "",
+      "translation": ""
+    },
+    "83": {
+      "transliteration": "",
+      "translation": ""
+    },
+    "84": {
+      "transliteration": "",
+      "translation": ""
+    },
+    "85": {
+      "transliteration": "",
+      "translation": ""
+    },
+    "86": {
+      "transliteration": "",
+      "translation": ""
+    },
+    "87": {
+      "transliteration": "",
+      "translation": ""
+    },
+    "88": {
+      "transliteration": "",
+      "translation": ""
+    },
+    "89-morning": {
+      "transliteration": "",
+      "translation": ""
+    },
+    "89-evening": {
+      "transliteration": "",
+      "translation": ""
+    },
+    "90-morning": {
+      "transliteration": "",
+      "translation": ""
+    },
+    "90-evening": {
+      "transliteration": "",
+      "translation": ""
+    },
+    "91": {
+      "transliteration": "",
+      "translation": ""
+    },
+    "92": {
+      "transliteration": "",
+      "translation": ""
+    },
+    "93": {
+      "transliteration": "",
+      "translation": ""
+    },
+    "94": {
+      "transliteration": "",
+      "translation": ""
+    },
+    "95": {
+      "transliteration": "",
+      "translation": ""
+    },
+    "96": {
+      "transliteration": "",
+      "translation": ""
+    },
+    "97": {
+      "transliteration": "",
+      "translation": ""
+    },
+    "98": {
+      "transliteration": "",
+      "translation": ""
+    }
   }
 }

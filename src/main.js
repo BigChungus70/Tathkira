@@ -13,6 +13,12 @@ let config = {
   position: 'bottom_right',
   theme: 'dark',
   launch_on_startup: false,
+  athkar_notifications_enabled: true,
+  athkar_location: {
+    name: 'Makkah, Saudi Arabia',
+    latitude: 21.42664,
+    longitude: 39.82563,
+  },
 };
 
 const byId = (id) => document.getElementById(id);
@@ -26,6 +32,12 @@ let statusTimer;
 let snoozeTimer;
 let remaining = 0;
 let wasSnoozed = false;
+let cityDataPromise = null;
+let citySearchTimer;
+
+function athkarT(key, params) {
+  return i18n.t(`athkar.${key}`, params);
+}
 
 function setStatus(message) {
   statusEl.textContent = message;
@@ -178,10 +190,13 @@ async function persist() {
       position: config.position,
       theme: normalizedTheme(config.theme),
       launch_on_startup: config.launch_on_startup,
+      athkar_notifications_enabled: config.athkar_notifications_enabled !== false,
+      athkar_location: config.athkar_location,
     };
     await invoke('save_config', { config: next });
     config = next;
     setStatus(i18n.t('status.saved'));
+    void refreshAthkarTimes();
   } catch (error) {
     setStatus(i18n.t('status.saveFailed', { error }));
   }
@@ -205,11 +220,185 @@ function bindNumericInput(id, min, max, key) {
   });
 }
 
+function normalizeSearchText(value) {
+  return String(value || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLocaleLowerCase();
+}
+
+function loadCityData() {
+  if (!cityDataPromise) {
+    cityDataPromise = fetch('data/cities.json')
+      .then((response) => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.json();
+      })
+      .then((data) => data.cities || []);
+  }
+  return cityDataPromise;
+}
+
+function hideCityResults() {
+  const results = byId('city-results');
+  results.hidden = true;
+  results.replaceChildren();
+}
+
+async function renderCityResults() {
+  const input = byId('city-search');
+  const query = input.value.trim();
+  const results = byId('city-results');
+  if (query.length < 2 || query === config.athkar_location.name) {
+    hideCityResults();
+    return;
+  }
+
+  try {
+    const cities = await loadCityData();
+    const needle = normalizeSearchText(query);
+    const matches = [];
+    let total = 0;
+    for (const city of cities) {
+      if (
+        !normalizeSearchText(city[0]).includes(needle)
+        && !normalizeSearchText(city[1]).includes(needle)
+        && !normalizeSearchText(city[2]).includes(needle)
+      ) {
+        continue;
+      }
+      total += 1;
+      if (matches.length < 40) matches.push(city);
+    }
+
+    results.replaceChildren();
+    if (matches.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'city-empty';
+      empty.textContent = athkarT('noResults');
+      results.append(empty);
+    } else {
+      matches.forEach((city) => {
+        const option = document.createElement('button');
+        option.type = 'button';
+        option.className = 'city-option';
+
+        const name = document.createElement('span');
+        name.className = 'city-name';
+        name.textContent = city[0];
+        const country = document.createElement('span');
+        country.className = 'city-country';
+        country.textContent = city[2];
+
+        option.append(name, country);
+        option.addEventListener('pointerdown', (event) => {
+          event.preventDefault();
+          void selectCity(city);
+        });
+        results.append(option);
+      });
+      if (total > matches.length) {
+        const more = document.createElement('div');
+        more.className = 'city-empty';
+        more.textContent = athkarT('resultsMore', {
+          count: total - matches.length,
+        });
+        results.append(more);
+      }
+    }
+    results.hidden = false;
+  } catch (error) {
+    const failure = document.createElement('div');
+    failure.className = 'city-empty';
+    failure.textContent = String(error);
+    results.replaceChildren(failure);
+    results.hidden = false;
+  }
+}
+
+async function selectCity(city) {
+  config.athkar_location = {
+    name: `${city[0]}, ${city[2]}`,
+    latitude: city[3],
+    longitude: city[4],
+  };
+  hideCityResults();
+  render();
+  await persist();
+}
+
+function formatClock(ms) {
+  const locale = (i18n.current && i18n.current.code) || config.language || 'en';
+  try {
+    return new Intl.DateTimeFormat(locale, {
+      hour: '2-digit',
+      minute: '2-digit',
+    }).format(new Date(ms));
+  } catch {
+    return new Intl.DateTimeFormat('en', {
+      hour: '2-digit',
+      minute: '2-digit',
+    }).format(new Date(ms));
+  }
+}
+
+async function refreshAthkarTimes() {
+  const element = byId('athkar-times');
+  const direction = (i18n.current && i18n.current.direction) || document.documentElement.dir || 'ltr';
+  element.dir = direction;
+  try {
+    const schedule = await invoke('get_athkar_schedule');
+    const morning = formatClock(schedule.morning.at_ms);
+    const evening = formatClock(schedule.evening.at_ms);
+    let text = athkarT('nextTimes', { morning, evening });
+    if (schedule.morning.approximate || schedule.evening.approximate) {
+      text += ` (${athkarT('approximate')})`;
+    }
+    element.textContent = text;
+  } catch (error) {
+    element.textContent = String(error);
+  }
+}
+
+async function applyCoordinates() {
+  const latitude = Number(byId('athkar-latitude').value);
+  const longitude = Number(byId('athkar-longitude').value);
+  if (
+    !Number.isFinite(latitude)
+    || !Number.isFinite(longitude)
+    || Math.abs(latitude) > 90
+    || Math.abs(longitude) > 180
+  ) {
+    render();
+    setStatus(athkarT('invalidCoordinates'));
+    return;
+  }
+  config.athkar_location = {
+    name: `Custom (${latitude.toFixed(4)}, ${longitude.toFixed(4)})`,
+    latitude,
+    longitude,
+  };
+  byId('city-search').value = config.athkar_location.name;
+  hideCityResults();
+  render();
+  await persist();
+}
+
+function coordinateText(value) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return '';
+  return number.toFixed(4).replace(/\.?0+$/, '');
+}
+
 function render() {
   byId('pool-count').textContent = String(config.texts.length);
   byId('interval').value = String(config.interval_minutes);
   byId('display').value = String(config.display_seconds);
   byId('launch-on-startup').checked = config.launch_on_startup;
+  byId('athkar-notifications-enabled').checked = config.athkar_notifications_enabled !== false;
+  byId('city-search').value = config.athkar_location.name;
+  byId('athkar-latitude').value = coordinateText(config.athkar_location.latitude);
+  byId('athkar-longitude').value = coordinateText(config.athkar_location.longitude);
   setLanguageValue();
   syncLanguageSelection();
   const theme = normalizedTheme(config.theme);
@@ -246,6 +435,29 @@ byId('win-minimize').addEventListener('click', () => invoke('hide_main'));
 byId('open-pool').addEventListener('click', () => invoke('show_pool'));
 bindNumericInput('interval', 1, 1440, 'interval_minutes');
 bindNumericInput('display', 1, 120, 'display_seconds');
+
+byId('city-search').addEventListener('input', () => {
+  clearTimeout(citySearchTimer);
+  citySearchTimer = setTimeout(() => void renderCityResults(), 120);
+});
+byId('city-search').addEventListener('focus', () => void renderCityResults());
+byId('city-search').addEventListener('blur', () => {
+  setTimeout(hideCityResults, 120);
+});
+byId('athkar-latitude').addEventListener('change', () => void applyCoordinates());
+byId('athkar-longitude').addEventListener('change', () => void applyCoordinates());
+byId('open-morning-athkar').addEventListener('click', () => {
+  invoke('open_athkar_window', { mode: 'morning' }).catch((error) => setStatus(String(error)));
+});
+byId('open-evening-athkar').addEventListener('click', () => {
+  invoke('open_athkar_window', { mode: 'evening' }).catch((error) => setStatus(String(error)));
+});
+byId('test-morning-athkar').addEventListener('click', () => {
+  invoke('test_athkar_notification', { mode: 'morning' }).catch((error) => setStatus(String(error)));
+});
+byId('test-evening-athkar').addEventListener('click', () => {
+  invoke('test_athkar_notification', { mode: 'evening' }).catch((error) => setStatus(String(error)));
+});
 
 byId('snooze-minutes').addEventListener('input', (event) => {
   const digits = event.target.value.replace(/[^\d]/g, '');
@@ -327,6 +539,7 @@ languageMenu.addEventListener('keydown', (event) => {
 
 document.addEventListener('pointerdown', (event) => {
   if (!languageSelect.contains(event.target)) closeLanguageMenu();
+  if (!event.target.closest('.athkar-settings')) hideCityResults();
 });
 
 document.querySelectorAll('[data-theme-choice]').forEach((button) => {
@@ -360,6 +573,7 @@ async function reloadFromBackend(showSaved) {
     applyTranslations();
     updateSnoozeState(remaining);
     render();
+    void refreshAthkarTimes();
     if (showSaved) setStatus(i18n.t('status.saved'));
   } catch (error) {
     setStatus(i18n.t('status.loadFailed', { error }));
@@ -383,5 +597,6 @@ try {
 }
 
 render();
+void refreshAthkarTimes();
 await pollSnooze();
 scheduleSnoozePoll();

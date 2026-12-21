@@ -1,11 +1,11 @@
 mod config;
+mod solar;
 
-use rand::Rng;
 use serde_json::{json, Value};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, RwLock};
 use std::thread;
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use tauri::menu::{Menu, MenuItem};
 use tauri::tray::{MouseButton, TrayIconEvent};
 use tauri::{
@@ -20,12 +20,19 @@ const NOTIFICATION_MIN_WIDTH: u32 = 240;
 const NOTIFICATION_MAX_WIDTH: u32 = 350;
 const NOTIFICATION_MIN_HEIGHT: u32 = 80;
 const NOTIFICATION_MAX_HEIGHT: u32 = 260;
+const ATHKAR_NOTIFICATION_MIN_WIDTH: u32 = 180;
+const ATHKAR_NOTIFICATION_MAX_WIDTH: u32 = 280;
+const ATHKAR_NOTIFICATION_MIN_HEIGHT: u32 = 56;
+const ATHKAR_NOTIFICATION_MAX_HEIGHT: u32 = 88;
 
 #[derive(Clone)]
 struct AppState {
     config: Arc<RwLock<Config>>,
     snoozed_until: Arc<RwLock<Option<Instant>>>,
     dismiss_requested: Arc<AtomicBool>,
+    athkar_active_mode: Arc<RwLock<String>>,
+    last_athkar_event: Arc<RwLock<Option<String>>>,
+    next_text_index: Arc<RwLock<usize>>,
 }
 
 fn open_configured_window<R: tauri::Runtime>(app: &tauri::AppHandle<R>, label: &str) {
@@ -101,6 +108,110 @@ fn hide_window<R: tauri::Runtime>(app: &tauri::AppHandle<R>, label: &str) {
     }
 }
 
+fn unix_now_ms() -> i64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_millis() as i64
+}
+
+fn athkar_position(position: &str) -> String {
+    if let Some(suffix) = position.strip_prefix("top_") {
+        format!("bottom_{suffix}")
+    } else if let Some(suffix) = position.strip_prefix("bottom_") {
+        format!("top_{suffix}")
+    } else {
+        format!("top_{}", position.strip_prefix("middle_").unwrap_or("center"))
+    }
+}
+
+fn hide_athkar_notification_window<R: tauri::Runtime>(app: &tauri::AppHandle<R>) {
+    if let Some(window) = app.get_webview_window("athkar_notification") {
+        let _ = window.hide();
+    }
+}
+
+fn show_athkar_notification_window<R: tauri::Runtime>(
+    app: &tauri::AppHandle<R>,
+    state: &AppState,
+    mode: &str,
+    at_ms: i64,
+) {
+    let config = match state.config.read() {
+        Ok(config) => config,
+        Err(_) => return,
+    };
+    if !config.athkar_notifications_enabled {
+        return;
+    }
+    let theme = config.theme.clone();
+    let language = config.language.clone();
+    let position = athkar_position(&config.position);
+    drop(config);
+
+    if let Ok(mut active_mode) = state.athkar_active_mode.write() {
+        *active_mode = mode.to_string();
+    }
+
+    let Some(window) = app.get_webview_window("athkar_notification") else {
+        return;
+    };
+
+    let _ = window.set_focusable(false);
+    let _ = window.set_size(PhysicalSize::new(260, 64));
+    if let Ok(Some(monitor)) = window.current_monitor() {
+        let (x, y) = notification_origin(&position, &monitor, 260, 64);
+        let _ = window.set_position(PhysicalPosition::new(x, y));
+    }
+
+    let _ = app.emit(
+        "show-athkar-notification",
+        json!({
+            "mode": mode,
+            "theme": theme,
+            "language": language,
+            "at_ms": at_ms,
+            "key": format!("{}:{}", mode, at_ms),
+        }),
+    );
+    let _ = window.show();
+}
+
+fn open_athkar_list_window<R: tauri::Runtime>(
+    app: &tauri::AppHandle<R>,
+    state: &AppState,
+    mode: &str,
+) {
+    let mode = if mode == "evening" { "evening" } else { "morning" };
+    if let Ok(mut active_mode) = state.athkar_active_mode.write() {
+        *active_mode = mode.to_string();
+    }
+    hide_athkar_notification_window(app);
+
+    let (theme, language, key) = match state.config.read() {
+        Ok(config) => {
+            let event = solar::last_event(
+                unix_now_ms(),
+                mode,
+                config.athkar_location.latitude,
+                config.athkar_location.longitude,
+            );
+            (
+                config.theme.clone(),
+                config.language.clone(),
+                format!("{}:{}", mode, event.at_ms),
+            )
+        }
+        Err(_) => ("dark".to_string(), "en".to_string(), format!("{}:0", mode)),
+    };
+
+    open_configured_window(app, "athkar");
+    let _ = app.emit(
+        "show-athkar-window",
+        json!({ "mode": mode, "theme": theme, "language": language, "key": key }),
+    );
+}
+
 fn sync_autostart<R: tauri::Runtime>(app: &tauri::AppHandle<R>, enabled: bool) {
     #[cfg(desktop)]
     {
@@ -138,8 +249,18 @@ fn show_notification_window<R: tauri::Runtime>(app: &tauri::AppHandle<R>, state:
         return;
     }
 
-    let index = rand::thread_rng().gen_range(0..config.texts.len());
-    let text = config.texts[index].clone();
+    let text = {
+        let mut index = match state.next_text_index.write() {
+            Ok(index) => index,
+            Err(_) => return,
+        };
+        if *index >= config.texts.len() {
+            *index = 0;
+        }
+        let text = config.texts[*index].clone();
+        *index = (*index + 1) % config.texts.len();
+        text
+    };
     let duration_ms = config.display_seconds * 1000;
     let language = config.language.clone();
     let position = config.position.clone();
@@ -220,6 +341,76 @@ fn start_timer<R: tauri::Runtime>(app: tauri::AppHandle<R>, state: AppState) {
 
             show_notification_window(&app, &state);
             hide_at = Some(now + display);
+        }
+    });
+}
+
+fn start_athkar_scheduler<R: tauri::Runtime>(app: tauri::AppHandle<R>, state: AppState) {
+    thread::spawn(move || {
+        let initial = {
+            let config = state.config.read().unwrap();
+            let now = unix_now_ms().saturating_sub(60_000);
+            solar::schedule(
+                now,
+                config.athkar_location.latitude,
+                config.athkar_location.longitude,
+            )
+        };
+        let mut next_morning = initial.morning;
+        let mut next_evening = initial.evening;
+
+        loop {
+            thread::sleep(Duration::from_millis(250));
+            let now = unix_now_ms();
+            let (latitude, longitude) = {
+                let config = state.config.read().unwrap();
+                (
+                    config.athkar_location.latitude,
+                    config.athkar_location.longitude,
+                )
+            };
+            let fresh = solar::schedule(now.saturating_sub(60_000), latitude, longitude);
+            if next_morning.at_ms > fresh.morning.at_ms {
+                next_morning = fresh.morning.clone();
+            }
+            if next_evening.at_ms > fresh.evening.at_ms {
+                next_evening = fresh.evening.clone();
+            }
+
+            for event in [next_morning.clone(), next_evening.clone()] {
+                if now < event.at_ms {
+                    continue;
+                }
+
+                let key = format!("{}:{}", event.mode, event.at_ms);
+                let should_fire = match state.last_athkar_event.read() {
+                    Ok(last) => last.as_deref() != Some(key.as_str()),
+                    Err(_) => false,
+                };
+
+                if should_fire {
+                    if let Ok(mut last) = state.last_athkar_event.write() {
+                        *last = Some(key.clone());
+                    }
+                    let _ = app.emit(
+                        "athkar-period",
+                        json!({
+                            "mode": event.mode,
+                            "at_ms": event.at_ms,
+                            "key": key,
+                            "approximate": event.approximate,
+                        }),
+                    );
+                    show_athkar_notification_window(&app, &state, &event.mode, event.at_ms);
+                }
+
+                let future = solar::schedule(now.saturating_sub(60_000), latitude, longitude);
+                if event.mode == "morning" {
+                    next_morning = future.morning;
+                } else {
+                    next_evening = future.evening;
+                }
+            }
         }
     });
 }
@@ -386,6 +577,36 @@ fn reposition_visible_notification<R: tauri::Runtime>(app: &tauri::AppHandle<R>,
     }
 }
 
+fn reposition_visible_athkar_notification<R: tauri::Runtime>(
+    app: &tauri::AppHandle<R>,
+    state: &AppState,
+) {
+    let Some(window) = app.get_webview_window("athkar_notification") else {
+        return;
+    };
+    if !window.is_visible().unwrap_or(false) {
+        return;
+    }
+    let Ok(config) = state.config.read() else {
+        return;
+    };
+    let position = athkar_position(&config.position);
+    drop(config);
+
+    let Ok(size) = window.outer_size() else {
+        return;
+    };
+    if let Ok(Some(monitor)) = window.current_monitor() {
+        let (x, y) = notification_origin(
+            &position,
+            &monitor,
+            size.width as i32,
+            size.height as i32,
+        );
+        let _ = window.set_position(PhysicalPosition::new(x, y));
+    }
+}
+
 #[tauri::command]
 fn save_config<R: tauri::Runtime>(
     app: tauri::AppHandle<R>,
@@ -401,6 +622,7 @@ fn save_config<R: tauri::Runtime>(
     };
     refresh_tray(&app, &language);
     reposition_visible_notification(&app, &state);
+    reposition_visible_athkar_notification(&app, &state);
     app.emit("pool-changed", ()).map_err(|error| error.to_string())?;
     Ok(())
 }
@@ -474,6 +696,98 @@ fn resize_notification<R: tauri::Runtime>(
 }
 
 #[tauri::command]
+fn get_athkar_schedule(state: State<'_, AppState>) -> Result<solar::AthkarSchedule, String> {
+    let config = state.config.read().map_err(|_| "lock error".to_string())?;
+    Ok(solar::schedule(
+        unix_now_ms(),
+        config.athkar_location.latitude,
+        config.athkar_location.longitude,
+    ))
+}
+
+#[tauri::command]
+fn get_athkar_window(state: State<'_, AppState>) -> Result<Value, String> {
+    let config = state.config.read().map_err(|_| "lock error".to_string())?;
+    let mode = state
+        .athkar_active_mode
+        .read()
+        .map_err(|_| "lock error".to_string())?
+        .clone();
+    let mode = if mode == "evening" { "evening" } else { "morning" };
+    let event = solar::last_event(
+        unix_now_ms(),
+        mode,
+        config.athkar_location.latitude,
+        config.athkar_location.longitude,
+    );
+    Ok(json!({
+        "mode": mode,
+        "theme": config.theme,
+        "language": config.language,
+        "at_ms": event.at_ms,
+        "key": format!("{}:{}", mode, event.at_ms),
+    }))
+}
+
+#[tauri::command]
+fn open_athkar_window<R: tauri::Runtime>(
+    app: tauri::AppHandle<R>,
+    state: State<'_, AppState>,
+    mode: String,
+) {
+    open_athkar_list_window(&app, &state, &mode);
+}
+
+#[tauri::command]
+fn test_athkar_notification<R: tauri::Runtime>(
+    app: tauri::AppHandle<R>,
+    state: State<'_, AppState>,
+    mode: String,
+) {
+    let mode = if mode == "evening" { "evening" } else { "morning" };
+    let (latitude, longitude) = match state.config.read() {
+        Ok(config) => (config.athkar_location.latitude, config.athkar_location.longitude),
+        Err(_) => return,
+    };
+    let event = solar::last_event(unix_now_ms(), mode, latitude, longitude);
+    show_athkar_notification_window(&app, &state, mode, event.at_ms);
+}
+
+#[tauri::command]
+fn hide_athkar_notification<R: tauri::Runtime>(app: tauri::AppHandle<R>) {
+    hide_athkar_notification_window(&app);
+}
+
+#[tauri::command]
+fn resize_athkar_notification<R: tauri::Runtime>(
+    app: tauri::AppHandle<R>,
+    state: State<'_, AppState>,
+    width: u32,
+    height: u32,
+) {
+    let width = width.clamp(ATHKAR_NOTIFICATION_MIN_WIDTH, ATHKAR_NOTIFICATION_MAX_WIDTH);
+    let height = height.clamp(
+        ATHKAR_NOTIFICATION_MIN_HEIGHT,
+        ATHKAR_NOTIFICATION_MAX_HEIGHT,
+    );
+    let Some(window) = app.get_webview_window("athkar_notification") else {
+        return;
+    };
+    if window.set_size(PhysicalSize::new(width, height)).is_err() {
+        return;
+    }
+
+    let position = match state.config.read() {
+        Ok(config) => athkar_position(&config.position),
+        Err(_) => return,
+    };
+    if let Ok(Some(monitor)) = window.current_monitor() {
+        let (x, y) = notification_origin(&position, &monitor, width as i32, height as i32);
+        let _ = window.set_position(PhysicalPosition::new(x, y));
+    }
+}
+
+#[tauri::command]
 fn show_settings<R: tauri::Runtime>(app: tauri::AppHandle<R>) {
     open_configured_window(&app, "main");
 }
@@ -499,6 +813,11 @@ fn hide_main<R: tauri::Runtime>(app: tauri::AppHandle<R>) {
 #[tauri::command]
 fn hide_pool<R: tauri::Runtime>(app: tauri::AppHandle<R>) {
     hide_window(&app, "pool");
+}
+
+#[tauri::command]
+fn hide_athkar_window<R: tauri::Runtime>(app: tauri::AppHandle<R>) {
+    hide_window(&app, "athkar");
 }
 
 #[tauri::command]
@@ -567,13 +886,19 @@ pub fn run() {
             open_configured_window(app, "main");
         }))
         .on_window_event(|window, event| {
-            if matches!(window.label(), "main" | "pool") {
+            if matches!(
+                window.label(),
+                "main" | "pool" | "athkar" | "athkar_notification"
+            ) {
                 if let WindowEvent::CloseRequested { api, .. } = event {
                     api.prevent_close();
-                    if window.label() == "main" {
-                        hide_main_and_pool(window.app_handle());
-                    } else {
-                        hide_window(window.app_handle(), "pool");
+                    match window.label() {
+                        "main" => hide_main_and_pool(window.app_handle()),
+                        "pool" => hide_window(window.app_handle(), "pool"),
+                        "athkar_notification" => {
+                            hide_athkar_notification_window(window.app_handle())
+                        }
+                        _ => hide_window(window.app_handle(), "athkar"),
                     }
                 }
             }
@@ -597,11 +922,15 @@ pub fn run() {
                 config: Arc::new(RwLock::new(config)),
                 snoozed_until: Arc::new(RwLock::new(None)),
                 dismiss_requested: Arc::new(AtomicBool::new(false)),
+                athkar_active_mode: Arc::new(RwLock::new("morning".to_string())),
+                last_athkar_event: Arc::new(RwLock::new(None)),
+                next_text_index: Arc::new(RwLock::new(0)),
             };
             app.manage(state.clone());
 
             setup_tray(app.handle(), &language)?;
-            start_timer(app.handle().clone(), state);
+            start_timer(app.handle().clone(), state.clone());
+            start_athkar_scheduler(app.handle().clone(), state);
 
             let _ = app.get_webview_window("main").map(|window| window.hide());
 
@@ -615,6 +944,13 @@ pub fn run() {
             get_snooze,
             hide_notification,
             resize_notification,
+            get_athkar_schedule,
+            get_athkar_window,
+            open_athkar_window,
+            test_athkar_notification,
+            hide_athkar_notification,
+            hide_athkar_window,
+            resize_athkar_notification,
             show_settings,
             show_pool,
             hide_main,

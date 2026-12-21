@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tathkira Athkar</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: 'Segoe UI Variable', 'Segoe UI', ui-sans-serif, system-ui, Tahoma, 'Geeza Pro', sans-serif;
+        font-size: 13px;
+        --bg: #111110;
+        --panel: #191918;
+        --panel-raised: #222221;
+        --line: #3b3a37;
+        --line-soft: #2a2a28;
+        --text: #eeeeec;
+        --muted: #b5b3ad;
+        --faint: #8c8a84;
+        --accent: #5b5bd6;
+        --accent-hover: #6e6ade;
+        --accent-text: #b1a9ff;
+        --accent-wash: rgba(91, 91, 214, 0.14);
+        --accent-line: rgba(91, 91, 214, 0.38);
+        --header-bg: rgba(17, 17, 16, 0.96);
+        --hover-bg: #2a2a28;
+        --hover-border: #494844;
+        --press-bg: #31312e;
+      }
+
+      :root[data-theme='light'] {
+        color-scheme: light;
+        --bg: #fdfdfc;
+        --panel: #ffffff;
+        --panel-raised: #f1f0ef;
+        --line: #dad9d6;
+        --line-soft: #e9e8e6;
+        --text: #21201c;
+        --muted: #63635e;
+        --faint: #85847e;
+        --accent: #5b5bd6;
+        --accent-hover: #5151cd;
+        --accent-text: #5b5bd6;
+        --accent-wash: #f0f1fe;
+        --accent-line: rgba(91, 91, 214, 0.25);
+        --header-bg: rgba(253, 253, 252, 0.96);
+        --hover-bg: #e9e8e6;
+        --hover-border: #bcbbb5;
+        --press-bg: #e2e1de;
+      }
+
+      @media (prefers-color-scheme: light) {
+        :root[data-theme='system'] {
+          color-scheme: light;
+          --bg: #fdfdfc;
+          --panel: #ffffff;
+          --panel-raised: #f1f0ef;
+          --line: #dad9d6;
+          --line-soft: #e9e8e6;
+          --text: #21201c;
+          --muted: #63635e;
+          --faint: #85847e;
+          --accent: #5b5bd6;
+          --accent-hover: #5151cd;
+          --accent-text: #5b5bd6;
+          --accent-wash: #f0f1fe;
+          --accent-line: rgba(91, 91, 214, 0.25);
+          --header-bg: rgba(253, 253, 252, 0.96);
+          --hover-bg: #e9e8e6;
+          --hover-border: #bcbbb5;
+          --press-bg: #e2e1de;
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+      }
+
+      body {
+        overflow: hidden;
+        color: var(--text);
+        background: var(--bg);
+      }
+
+      button {
+        font: inherit;
+        color: inherit;
+        background: var(--panel-raised);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        cursor: pointer;
+      }
+
+      button:hover,
+      button:focus-visible {
+        background: var(--hover-bg);
+        border-color: var(--hover-border);
+      }
+
+      button:active {
+        background: var(--press-bg);
+      }
+
+      main {
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        padding: 14px 16px 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        background: var(--header-bg);
+        border-top: 3px solid var(--accent);
+        border-bottom: 1px solid var(--line);
+        user-select: none;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 700;
+      }
+
+      .header-actions {
+        display: flex;
+        gap: 6px;
+      }
+
+      .header-actions button {
+        min-height: 30px;
+        padding: 0 10px;
+        font-size: 11px;
+      }
+
+      #close {
+        width: 30px;
+        padding: 0;
+        font-size: 17px;
+        line-height: 1;
+      }
+
+      .status {
+        padding: 9px 16px;
+        color: var(--accent-text);
+        background: var(--accent-wash);
+        border-bottom: 1px solid var(--accent-line);
+        font-size: 11px;
+        font-weight: 700;
+      }
+
+      .list {
+        flex: 1;
+        min-height: 0;
+        padding: 12px 12px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        overflow-y: auto;
+        scrollbar-width: thin;
+        scrollbar-color: var(--line) transparent;
+      }
+
+      .list::-webkit-scrollbar {
+        width: 6px;
+      }
+
+      .list::-webkit-scrollbar-thumb {
+        background: var(--line);
+        border-radius: 999px;
+      }
+
+      .thikr {
+        padding: 11px 12px;
+        background: var(--panel);
+        border: 1px solid var(--line-soft);
+        border-radius: 10px;
+      }
+
+      .thikr.clickable {
+        cursor: pointer;
+        transition: border-color 120ms ease, background 120ms ease;
+      }
+
+      .thikr.clickable:hover,
+      .thikr.clickable:focus-visible {
+        background: var(--hover-bg);
+        border-color: var(--hover-border);
+      }
+
+      .thikr.clickable:active {
+        background: var(--press-bg);
+      }
+
+      .meta-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 10px;
+        margin-bottom: 8px;
+        color: var(--muted);
+        font-size: 10px;
+      }
+
+      .counter {
+        padding: 2px 8px;
+        color: var(--accent-text);
+        background: var(--accent-wash);
+        border: 1px solid var(--accent-line);
+        border-radius: 999px;
+        font-size: 10px;
+        font-weight: 700;
+      }
+
+      .meta {
+        overflow-wrap: anywhere;
+      }
+
+      .arabic {
+        margin: 0;
+        font-family: 'Geeza Pro', 'Traditional Arabic', 'Segoe UI', serif;
+        font-size: 20px;
+        line-height: 1.9;
+        text-align: right;
+      }
+
+      .label {
+        margin: 9px 0 2px;
+        color: var(--faint);
+        font-size: 10px;
+        font-weight: 700;
+      }
+
+      .transliteration,
+      .translation {
+        margin: 0;
+        font-size: 12px;
+        line-height: 1.6;
+        overflow-wrap: anywhere;
+      }
+
+      .translation {
+        color: var(--muted);
+      }
+
+      footer {
+        padding: 8px 16px 10px;
+        color: var(--faint);
+        background: var(--header-bg);
+        border-top: 1px solid var(--line-soft);
+        font-size: 10px;
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1 id="title"></h1>
+        <div class="header-actions">
+          <button id="reset" type="button"></button>
+          <button id="close" type="button" aria-label="Close">×</button>
+        </div>
+      </header>
+      <div class="status" id="status" role="status"></div>
+      <section class="list" id="list"></section>
+      <footer id="hint"></footer>
+    </main>
+
+    <script src="./i18n.js"></script>
+    <script>
+      (function () {
+        const THEME_CHOICES = ['system', 'dark', 'light'];
+        const titleEl = document.getElementById('title');
+        const statusEl = document.getElementById('status');
+        const listEl = document.getElementById('list');
+        const hintEl = document.getElementById('hint');
+        const resetEl = document.getElementById('reset');
+        const closeEl = document.getElementById('close');
+        const i18n = window.TathkiraI18n;
+
+        let dataPromise = null;
+        let items = [];
+        let mode = 'morning';
+        let language = 'en';
+        let periodKey = '';
+        let theme = 'dark';
+
+        function api() {
+          const value = window.__TAURI__;
+          return value && value.core && value.core.invoke ? value : null;
+        }
+
+        function invoke(command, args) {
+          const value = api();
+          if (!value) return Promise.reject(new Error('Tauri API unavailable'));
+          return value.core.invoke(command, args || {});
+        }
+
+        function t(key, params) {
+          return i18n && i18n.t ? i18n.t(`athkar.${key}`, params) : key;
+        }
+
+        function textDirection(value) {
+          return /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/u.test(String(value))
+            ? 'rtl'
+            : 'ltr';
+        }
+
+        function applyTheme(value) {
+          document.documentElement.dataset.theme = THEME_CHOICES.indexOf(value) >= 0
+            ? value
+            : 'dark';
+        }
+
+        async function applyLanguage() {
+          if (i18n && i18n.load) {
+            try { await i18n.load(language); } catch (e) { /* fallback */ }
+          }
+          document.documentElement.lang = language;
+          document.body.dir = language === 'ar' ? 'rtl' : 'ltr';
+          titleEl.textContent = t(
+            mode === 'evening' ? 'windowEveningTitle' : 'windowMorningTitle'
+          );
+          hintEl.textContent = t('tap');
+          resetEl.textContent = t('reset');
+          closeEl.setAttribute('aria-label', t('done'));
+          closeEl.title = t('done');
+        }
+
+        function loadAthkar() {
+          if (!dataPromise) {
+            dataPromise = fetch('data/athkar.json')
+              .then(function (response) {
+                if (!response.ok) throw new Error('HTTP ' + response.status);
+                return response.json();
+              });
+          }
+          return dataPromise;
+        }
+
+        function formatKey(value, atMs) {
+          return value + ':' + (Number(atMs) || 0);
+        }
+
+        function storageKey(id) {
+          return 'tathkira.athkar.' + periodKey + '.' + id;
+        }
+
+        function hydrate(source) {
+          return source.map(function (item) {
+            const count = Math.max(0, Number(item.count) || 0);
+            let remaining = count;
+            if (count > 0) {
+              const raw = localStorage.getItem(storageKey(item.id));
+              const parsed = Number(raw);
+              if (raw !== null && Number.isFinite(parsed)) {
+                remaining = Math.min(count, Math.max(0, parsed));
+              }
+            }
+            return Object.assign({}, item, { count: count, remaining: remaining });
+          });
+        }
+
+        function saveRemaining(item, value) {
+          try {
+            localStorage.setItem(storageKey(item.id), String(value));
+          } catch (error) {
+            // Counters still work for this session when storage is unavailable.
+          }
+        }
+
+        function makeText(tagName, className, value) {
+          const element = document.createElement(tagName);
+          element.className = className;
+          element.textContent = value;
+          if (tagName === 'p') element.dir = textDirection(value);
+          return element;
+        }
+
+        function renderItem(item) {
+          const card = document.createElement('article');
+          card.className = 'thikr';
+
+          const meta = document.createElement('div');
+          meta.className = 'meta-row';
+
+          if (item.count > 0) {
+            const counter = document.createElement('span');
+            counter.className = 'counter';
+            counter.textContent = t('remaining', { count: item.remaining });
+            meta.append(counter);
+            card.append(meta);
+          }
+
+          const arabic = makeText('p', 'arabic', item.arabic || '');
+          arabic.dir = 'rtl';
+          card.append(arabic);
+
+          const trKey = `athkarItems.${item.id}.transliteration`;
+          const tnKey = `athkarItems.${item.id}.translation`;
+          const transliteration = (i18n.t(trKey) || '').trim();
+          const translation = (i18n.t(tnKey) || '').trim();
+          // Show only when non-empty (Arabic locale provides empty strings).
+          if (transliteration && transliteration !== trKey) {
+            card.append(makeText('div', 'label', t('transliteration')));
+            card.append(makeText('p', 'transliteration', transliteration));
+          }
+          if (translation && translation !== tnKey) {
+            card.append(makeText('div', 'label', t('translation')));
+            card.append(makeText('p', 'translation', translation));
+          }
+
+          if (item.count > 0) {
+            card.classList.add('clickable');
+            card.tabIndex = 0;
+            card.setAttribute('role', 'button');
+            const counter = meta.querySelector('.counter');
+            const decrement = function () {
+              if (item.remaining <= 0) return;
+              item.remaining -= 1;
+              saveRemaining(item, item.remaining);
+              counter.textContent = t('remaining', {
+                count: item.remaining,
+              });
+              if (item.remaining <= 0) {
+                card.remove();
+              }
+              updateStatus();
+            };
+            card.addEventListener('click', decrement);
+            card.addEventListener('keydown', function (event) {
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                decrement();
+              }
+            });
+          }
+
+          return card;
+        }
+
+        function remainingTotal() {
+          return items.reduce(function (total, item) {
+            return item.count > 0 ? total + item.remaining : total;
+          }, 0);
+        }
+
+        function updateStatus() {
+          const total = remainingTotal();
+          statusEl.textContent = total > 0
+            ? t('remainingTotal', { count: total })
+            : t('complete');
+        }
+
+        function renderList() {
+          listEl.replaceChildren();
+          items.forEach(function (item) {
+            if (item.count > 0 && item.remaining <= 0) return;
+            listEl.append(renderItem(item));
+          });
+          updateStatus();
+        }
+
+        async function prepare(payload) {
+          let incoming = payload || {};
+          if (!incoming.key || !incoming.mode || !incoming.language) {
+            try {
+              const fresh = await invoke('get_athkar_window');
+              incoming = Object.assign({}, fresh, incoming);
+            } catch (error) {
+              statusEl.textContent = String(error);
+            }
+          }
+          if (!incoming.mode) return;
+
+          language = incoming.language || language;
+          theme = incoming.theme || theme;
+          mode = incoming.mode === 'evening' ? 'evening' : 'morning';
+          periodKey = incoming.key || formatKey(mode, incoming.at_ms);
+          applyTheme(theme);
+          await applyLanguage();
+          statusEl.textContent = t('loading');
+
+          try {
+            const source = await loadAthkar();
+            items = hydrate(
+              source.filter(function (item) {
+                const periods = Array.isArray(item.periods)
+                  ? item.periods
+                  : (item.period ? [item.period] : []);
+                return periods.includes(mode) || periods.includes('both');
+              })
+            );
+            renderList();
+          } catch (error) {
+            listEl.replaceChildren();
+            statusEl.textContent = t('loadFailed', {
+              error: String(error),
+            });
+          }
+        }
+
+        resetEl.addEventListener('click', function () {
+          items.forEach(function (item) {
+            if (item.count <= 0) return;
+            item.remaining = item.count;
+            saveRemaining(item, item.count);
+          });
+          renderList();
+        });
+
+        closeEl.addEventListener('click', function () {
+          invoke('hide_athkar_window').catch(function () {});
+        });
+
+        let attempts = 0;
+        const poll = setInterval(function () {
+          attempts += 1;
+          const value = api();
+          if (!value || !value.event || !value.event.listen) {
+            if (attempts >= 100) clearInterval(poll);
+            return;
+          }
+          clearInterval(poll);
+
+          value.event.listen('show-athkar-window', function (event) {
+            void prepare(event.payload || {});
+          });
+          value.event.listen('athkar-period', function (event) {
+            const payload = event.payload || {};
+            void prepare({
+              mode: payload.mode || mode,
+              key: payload.key,
+              at_ms: payload.at_ms,
+              theme: theme,
+              language: language,
+            });
+          });
+
+          void prepare({});
+        }, 100);
+      })();
+    </script>
+  </body>
+</html>

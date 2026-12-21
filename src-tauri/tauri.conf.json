@@ -48,6 +48,32 @@
         "center": true,
         "decorations": false,
         "skipTaskbar": true
+      },
+      {
+        "label": "athkar_notification",
+        "url": "/athkar-notification.html",
+        "width": 260,
+        "height": 64,
+        "visible": false,
+        "decorations": false,
+        "transparent": true,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "resizable": true,
+        "focus": false,
+        "focusable": false
+      },
+      {
+        "label": "athkar",
+        "title": "Tathkira",
+        "url": "/athkar.html",
+        "width": 520,
+        "height": 700,
+        "visible": false,
+        "resizable": true,
+        "center": true,
+        "decorations": false,
+        "skipTaskbar": true
       }
     ],
     "security": {

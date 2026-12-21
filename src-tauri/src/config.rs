@@ -20,6 +20,24 @@ const AUTOSTART_FLAG: &str = "autostart.flag";
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default)]
+pub struct AthkarLocation {
+    pub name: String,
+    pub latitude: f64,
+    pub longitude: f64,
+}
+
+impl Default for AthkarLocation {
+    fn default() -> Self {
+        Self {
+            name: "Makkah, Saudi Arabia".to_string(),
+            latitude: 21.42664,
+            longitude: 39.82563,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(default)]
 pub struct Config {
     pub texts: Vec<String>,
     pub interval_minutes: u64,
@@ -32,6 +50,14 @@ pub struct Config {
     pub theme: String,
     #[serde(default)]
     pub launch_on_startup: bool,
+    #[serde(default = "default_athkar_notifications_enabled")]
+    pub athkar_notifications_enabled: bool,
+    #[serde(default)]
+    pub athkar_location: AthkarLocation,
+}
+
+fn default_athkar_notifications_enabled() -> bool {
+    true
 }
 
 fn default_language() -> String {
@@ -60,21 +86,25 @@ impl Default for Config {
                 "سبحان الله وبحمده سبحان الله العظيم".to_string(),
                 "لا إله إلا أنت سبحانك إني كنت من الظالمين".to_string(),
                 "اللهم صلِّ وسلم وبارك على سيدنا محمد وعلى آله وأصحابه أجمعين".to_string(),
+                "ربِّ اغفر لي ولوالديّ".to_string(),
+                "أستغفر الله الذي لا إله إلا هو الحي القيوم وأتوب إليه".to_string(),
+                "اللهم إني أعوذ بك أن أشرك بك وأنا أعلم وأستغفرك لما لا أعلم".to_string(),
                 "اللهم أنت ربي لا إله إلا أنت خلقتني وأنا عبدك وأنا على عهدك ووعدك ما استطعت أعوذ بك من شر ما صنعت أبوء لك بنعمتك علي وأبوء بذنبي فاغفرلي فإنه لا يغفر الذنوب إلا أنت".to_string(),
                 "لا إله إلا الله وحده لا شريك له, له الملك وله الحمد وهو على كل شيء قدير".to_string(),
-                "ربِّ اغفر لي ولوالديّ".to_string(),
                 "سبحانك اللهم وبحمدك أشهد ألّا إله إلا أنت أستغفرك وأتوب إليك".to_string(),
                 "أشهد ألّا إله إلا الله و أشهد أن محمداً عبده ورسوله".to_string(),
                 "سبحان الله وبحمده عدد خلقه ورضا نفسه وزنة عرشه ومداد كلماته".to_string(),
                 "يا حي يا قيوم برحمتك أستغيث أصلح لي شأني ولا تكلني إلى نفسي طرفة عين".to_string(),
                 "اللهم فاطر السماوات والأرض عالم الغيب والشهادة أنت تحكم بين عبادك فيما كانوا فيه يختلفون اهدني لما اختلف به من الحق بإذنك إنك تهدي من تشاء إلى صراط مستقيم".to_string(),
             ],
-            interval_minutes: 2,
+            interval_minutes: 7,
             display_seconds: 10,
             language: default_language(),
             position: default_position(),
             theme: default_theme(),
             launch_on_startup: false,
+            athkar_notifications_enabled: true,
+            athkar_location: AthkarLocation::default(),
         }
     }
 }
@@ -101,6 +131,19 @@ impl Config {
         if !THEMES.contains(&self.theme.as_str()) {
             self.theme = default_theme();
         }
+
+        self.athkar_location.name = self.athkar_location.name.trim().to_string();
+        if self.athkar_location.name.is_empty() {
+            self.athkar_location.name = AthkarLocation::default().name;
+        }
+        if !self.athkar_location.latitude.is_finite() {
+            self.athkar_location.latitude = AthkarLocation::default().latitude;
+        }
+        if !self.athkar_location.longitude.is_finite() {
+            self.athkar_location.longitude = AthkarLocation::default().longitude;
+        }
+        self.athkar_location.latitude = self.athkar_location.latitude.clamp(-90.0, 90.0);
+        self.athkar_location.longitude = self.athkar_location.longitude.clamp(-180.0, 180.0);
     }
 }
 
@@ -133,7 +176,10 @@ pub fn save_config<R: tauri::Runtime>(app: &tauri::AppHandle<R>, config: &Config
     Ok(())
 }
 
-pub fn apply_installer_autostart<R: tauri::Runtime>(app: &tauri::AppHandle<R>, config: &mut Config) {
+pub fn apply_installer_autostart<R: tauri::Runtime>(
+    app: &tauri::AppHandle<R>,
+    config: &mut Config,
+) {
     let Ok(directory) = config_dir(app) else {
         return;
     };
